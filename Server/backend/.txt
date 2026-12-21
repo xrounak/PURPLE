@@ -1,0 +1,104 @@
+import {
+  pgTable,
+  uuid,
+  text,
+  timestamp,
+  integer,
+  inet,
+  pgEnum,
+  uniqueIndex,
+  index,
+} from "drizzle-orm/pg-core";
+
+export const userStatusEnum = pgEnum("user_status", [
+  "pending_verification",
+  "active",
+  "suspended",
+]);
+
+export const authProviderEnum = pgEnum("auth_provider", [
+  "credentials",
+  "google",
+]);
+
+export const tokenPurposeEnum = pgEnum("token_purpose", [
+  "email_verification",
+  "password_reset",
+]);
+
+export const users = pgTable(
+  "users",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    email: text("email").notNull(),
+    emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
+    status: userStatusEnum("status").default("pending_verification").notNull(),
+    role: text("role").default("user").notNull(),
+    tokenVersion: integer("token_version").default(0).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("users_email_idx").on(t.email)]
+);
+
+export const authAccounts = pgTable(
+  "auth_accounts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    provider: authProviderEnum("provider").notNull(),
+    providerAccountId: text("provider_account_id"),
+    passwordHash: text("password_hash"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("auth_accounts_provider_uid_idx").on(t.provider, t.providerAccountId),
+    index("auth_accounts_user_idx").on(t.userId),
+  ]
+);
+
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // Rotating SHA-256/HMAC refresh-token hash for Phase 1; split to refreshTokens in Phase 2
+    refreshTokenHash: text("refresh_token_hash").notNull(),
+    deviceName: text("device_name"),
+    userAgent: text("user_agent"),
+    ipAddress: inet("ip_address"),
+    lastActiveAt: timestamp("last_active_at", { withTimezone: true }).defaultNow().notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("sessions_refresh_hash_idx").on(t.refreshTokenHash),
+    index("sessions_user_active_idx").on(t.userId, t.revokedAt, t.expiresAt),
+  ]
+);
+
+export const verificationTokens = pgTable(
+  "verification_tokens",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    purpose: tokenPurposeEnum("purpose").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    attemptCount: integer("attempt_count").default(0).notNull(),
+    maxAttempts: integer("max_attempts").default(5).notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("verification_tokens_hash_idx").on(t.tokenHash),
+    index("verification_tokens_user_purpose_idx").on(t.userId, t.purpose),
+  ]
+);
