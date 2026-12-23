@@ -1,111 +1,34 @@
-# ==========================================
-# 1. ENVIRONMENT & SECRETS (All nested levels)
-# ==========================================
+# Environment & Secrets
 .env
 .env.*
 **/.env
 **/.env.*
-!**/env.example
 !**/.env.example
 *.pem
 *.key
-*.p12
-*.jks
-*.keystore
-**/GoogleService-Info.plist
-**/google-services.json
 
-# ==========================================
-# 2. DEPENDENCIES & PACKAGE MANAGERS
-# ==========================================
+# Dependencies
 **/node_modules/
-**/.pnp
-**/.pnp.js
-**/.yarn/*
-!**/.yarn/patches
-!**/.yarn/plugins
-!**/.yarn/releases
-!**/.yarn/sdks
-!**/.yarn/versions
 **/pnpm-debug.log*
-**/yarn-debug.log*
-**/yarn-error.log*
 **/npm-debug.log*
 
-# ==========================================
-# 3. BUILD, DIST & CACHE OUTPUTS
-# ==========================================
-**/build/
+# Build & Cache
 **/dist/
-**/out/
-**/.next/
-**/.nuxt/
+**/dist-ssr/
+**/build/
 **/.vite/
-**/.turbo/
-**/.cache/
-**/.parcel-cache/
 **/*.tsbuildinfo
 
-# ==========================================
-# 4. MOBILE APP (React Native / Expo / iOS / Android)
-# ==========================================
-**/.expo/
-**/.expo-shared/
-**/web-build/
-
-# iOS
-**/ios/Pods/
-**/ios/build/
-**/*.xcworkspace
-!**/default.xcworkspace
-**/xcuserdata/
-**/*.ipa
-**/*.dSYM.zip
-**/*.dSYM
-
-# Android
-**/android/.gradle/
-**/android/build/
-**/android/app/build/
-**/android/local.properties
-**/*.apk
-**/*.aab
-**/*.ap_
-
-# ==========================================
-# 5. DATABASE & DRIZZLE ORM
-# ==========================================
-# Local SQLite / embedded DB files
-**/*.sqlite
-**/*.sqlite3
-**/*.db
-**/*.db-journal
-**/*.db-wal
-**/*.db-shm
-
-# Local Docker / DB data volumes
-**/pgdata/
-**/mysql-data/
-**/mongo-data/
-**/data/
-
-# Drizzle ORM (Keep migrations/meta tracked; ignore local introspection/temp dumps)
-**/drizzle/meta/_journal.json.bak
+# Drizzle ORM
 **/.drizzle/
+**/drizzle/meta/_journal.json.bak
 **/drizzle-dump*
 
-# ==========================================
-# 6. TESTING & COVERAGE
-# ==========================================
-**/coverage/
-**/.nyc_output/
-**/playwright-report/
-**/test-results/
-
-# ==========================================
-# 7. LOGS, OS & IDE FILES
-# ==========================================
+# Logs
 **/*.log
+!critical.log
+
+# OS & Editors
 **/.DS_Store
 **/Thumbs.db
 **/.vscode/*
@@ -114,3 +37,4 @@
 **/.idea/
 *.swp
 *.swo
+*.local
