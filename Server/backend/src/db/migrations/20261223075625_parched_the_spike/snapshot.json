@@ -1,0 +1,57 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b954cf93-2452-45c7-a9a4-206849eeb027",
+  "prevIds": [
+    "7c08c58d-d323-4415-affb-1d5e68d89910"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "age"
+      ],
+      "writes": [
+        "s|col|public.users.age",
+        "n|col|public.users.age",
+        "e|col|public.users.age"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "year"
+      ],
+      "writes": [
+        "s|col|public.users.year",
+        "n|col|public.users.year",
+        "e|col|public.users.year"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"users\",\"age\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"users\",\"year\"]"
+    }
+  ]
+}
