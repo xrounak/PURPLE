@@ -14,9 +14,9 @@ export type InsertUserData = z.infer<typeof insertUserSchema>;
 export type RegisterDataType = z.infer<typeof registerSchema>;
 
 export type CreatedUserResult = {
-  insertedId: number;
-  insertedName: string;
-  insertedEmail: string;
-  insertedUserName: string;
-  insertedAt: Date;
+  Id: number;
+  Name: string;
+  Email: string;
+  UserName: string;
+  At: Date;
 };
