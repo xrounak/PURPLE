@@ -1,11 +1,8 @@
 import { Request, Response, NextFunction } from "express";
-import type { RegisterDataType } from "./auth.types.js";
-import { registerService } from "./auth.service.js";
-import { CreatedUserResult } from "./auth.types.js";
-import z from "zod";
-import { signAccessToken } from "../../utils/jwt.js";
-import { TokenPayload } from "../../utils/jwt.js";
-import { ACCESSTOKENLIFE } from "../../const/index.js";
+import type { RegisterDataType, loginDataType } from "./auth.types.js";
+import { registerService, loginService } from "./auth.service.js";
+import { UserDataWithTokens } from "./auth.types.js";
+import { ACCESSTOKENLIFE, REFRESHTOKENLIFE } from "../../const/index.js";
 
 export const registerController = async (
   req: Request,
@@ -14,25 +11,61 @@ export const registerController = async (
 ) => {
   try {
     const data = req.body as RegisterDataType;
-
-    type createduser = z.infer<CreatedUserResult>;
-
-
-    const payload: TokenPayload = { userName: data.username };
-    const accesstoken = await signAccessToken(payload);
-
-    const user: createduser = await registerService(data);
+    const { accesstoken, refreshtoken, ...user } = await registerService(data);
 
     res.cookie("accesstoken", accesstoken, {
-      httpOnly: true,                         // blocks document.cookie access (XSS protection)
-      secure: false,                         // requires HTTPS in production
-      sameSite: "lax",      // "none" needed if frontend & API are on different domains
-      maxAge: ACCESSTOKENLIFE * 1000,                 // 15 minutes in milliseconds
+      httpOnly: false,
+      secure: false,
+      sameSite: "lax",
+      maxAge: ACCESSTOKENLIFE * 1000,
+    });
+
+    res.cookie("refreshtoken", refreshtoken, {
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+      maxAge: REFRESHTOKENLIFE * 1000,
     });
 
     return res.status(201).json({
       success: true,
-      data: user,
+      user,
+      accesstoken,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const loginController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { username, password } = req.body as loginDataType;
+    const { accesstoken, refreshtoken, ...user } = await loginService(
+      username,
+      password,
+    );
+    res.cookie("accesstoken", accesstoken, {
+      httpOnly: false,
+      secure: false,
+      sameSite: "lax",
+      maxAge: ACCESSTOKENLIFE * 1000,
+    });
+
+    res.cookie("refreshtoken", refreshtoken, {
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+      maxAge: REFRESHTOKENLIFE * 1000,
+    });
+
+    return res.status(200).json({
+      success: true,
+      user,
+      accesstoken,
     });
   } catch (error) {
     next(error);

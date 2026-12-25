@@ -1,40 +1,50 @@
-import { Request, Response, NextFunction } from 'express';
-import { AppError } from '../utils/appError.js'; // Adjust path/casing to match your utils file
+import { Request, Response, NextFunction } from "express";
+import { AppError } from "../utils/appError.js"; // Adjust path/casing to match your utils file
 
 export const errorHandler = (
-    err: Error,
-    req: Request,
-    res: Response,
-    next: NextFunction
+  err: Error,
+  req: Request,
+  res: Response,
+  next: NextFunction,
 ) => {
-    // Default values for unhandled/unexpected errors
-    let statusCode = 500;
-    let message = 'Internal Server Error';
-    let isOperational = false;
-    let type : string | undefined= "unknown";
+  // Default values for unhandled/unexpected errors
+  let statusCode = 500;
+  let message = "Internal Server Error";
+  let isOperational = false;
+  let type: string | undefined = "unknown";
 
-    // 1. Handle known operational errors thrown via AppError
-    if (err instanceof AppError) {
-        statusCode = err.statusCode;
-        message = err.message;
-        isOperational = err.isOperational ?? true;
-        type = err.code;
-    }
+  // 1. Handle known operational errors thrown via AppError
+  if (err instanceof AppError) {
+    statusCode = err.statusCode;
+    message = err.message;
+    isOperational = err.isOperational ?? true;
+    type = err.code;
+  }
 
-    // 2. Optional: Handle specific database/JWT errors (e.g., Postgres unique constraint)
-    if ((err as any).code === '23505') {
-        statusCode = 409;
-        message = 'Resource already exists';
-    }
+  if (
+    err instanceof SyntaxError &&
+    (err as any).type === "entity.parse.failed"
+  ) {
+    statusCode = 400,
+      message = "Invalid JSON payload",
+      type = "INVALID_JSON",
+      isOperational = true;
+  }
 
-    // Log unexpected programming errors for debugging
-    if (!isOperational || process.env.NODE_ENV === 'development') {
-        console.error('andar fata hai:', err);
-    }
+  // 2. Optional: Handle specific database/JWT errors (e.g., Postgres unique constraint)
+  if ((err as any).code === "23505") {
+    statusCode = 409;
+    message = "Resource already exists";
+  }
 
-    res.status(statusCode).json({
-        success: false,
-        message,
-        type
-    });
+  // Log unexpected programming errors for debugging
+  if (!isOperational || process.env.NODE_ENV === "development") {
+    console.error("andar fata hai:", err);
+  }
+
+  res.status(statusCode).json({
+    success: false,
+    message,
+    type,
+  });
 };

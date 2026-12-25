@@ -1,22 +1,42 @@
 import { z } from "zod";
-import { createInsertSchema } from 'drizzle-orm/zod';
-import { usersTable } from "../../db/schema.js";
-import { registerSchema } from "./auth.validator.js";
+import { createInsertSchema } from "drizzle-orm/zod";
+import { refreshTokens, usersTable } from "../../db/schema.js";
+import { loginSchema, registerSchema } from "./auth.validator.js";
 
-export const insertUserSchema = createInsertSchema(usersTable,{
-    email : z.email().trim().toLowerCase(),
-    username : (schema)=>schema.trim().toLowerCase()
+export const insertUserSchema = createInsertSchema(usersTable, {
+  email: z.email().trim().toLowerCase(),
+  username: (schema) => schema.trim().toLowerCase(),
 });
-
+export const createRefreshTokenSchema = createInsertSchema( refreshTokens);
 
 export type InsertUserData = z.infer<typeof insertUserSchema>;
-
 export type RegisterDataType = z.infer<typeof registerSchema>;
+export type loginDataType = z.infer<typeof loginSchema>;
 
 export type CreatedUserResult = {
-  Id: number;
-  Name: string;
-  Email: string;
-  UserName: string;
-  At: Date;
+  id: number;
+  name: string;
+  email: string;
+  username: string;
+  at: Date;
 };
+
+export type UserDataWithPassword = {
+  id: number;
+  name: string;
+  email: string;
+  username: string;
+  passwordHash: string;
+  createdAt: Date;
+};
+
+export type UserDataWithTokens = {
+  id: number;
+  name: string;
+  email: string;
+  username: string;
+  accesstoken?: string;
+  refreshtoken?: string;
+};
+
+
