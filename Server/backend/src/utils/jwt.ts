@@ -25,7 +25,6 @@ export const verifyAccessToken = (token: string):string => {
   const decoded = jwt.verify(token, ACCESS_SECRET, {
     algorithms: ["HS256"],
   });
-  console.log("ver")
   if (
     typeof decoded !== "object" ||
     decoded === null ||
