@@ -7,7 +7,7 @@ import cors from "cors";
 const app = express();
 
 const allowedOrigins = new Set([
-    "http://loachost:5173",
+    "http://localhost:5173",
 ])
 
 app.use(
