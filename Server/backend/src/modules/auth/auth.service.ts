@@ -40,7 +40,7 @@ export const registerService = async (
       tx,
     );
     await createRefreshToken(created.id, refresTokenHash, expiresAt, tx);
-    created.accesstoken = await signAccessToken(created.username);
+    created.accessToken = await signAccessToken(created.username);
     created.refreshtoken = refreshToken;
     return created;
   });
@@ -61,7 +61,7 @@ export const loginService = async (
   if (!isLegit)
     throw AppError.unauthorized("Wrong Password", "Invalid password");
 
-  const accesstoken = await signAccessToken(user.username);
+  const accessToken = await signAccessToken(user.username);
   const refreshtoken = generateRefreshToken();
 
   const userWithToken = {
@@ -69,7 +69,7 @@ export const loginService = async (
     name: user.name,
     email: user.email,
     username: user.username,
-    accesstoken: accesstoken,
+    accessToken: accessToken,
     refreshtoken: refreshtoken,
   };
 

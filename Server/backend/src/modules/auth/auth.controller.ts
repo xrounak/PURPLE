@@ -12,9 +12,9 @@ export const registerController = async (
 ) => {
   try {
     const data = req.body as RegisterDataType;
-    const { accesstoken, refreshtoken, ...user } = await registerService(data);
+    const { accessToken, refreshtoken, ...user } = await registerService(data);
 
-    res.cookie("accesstoken", accesstoken, {
+    res.cookie("accessToken", accessToken, {
       httpOnly: false,
       secure: false,
       sameSite: "lax",
@@ -31,7 +31,7 @@ export const registerController = async (
     return res.status(201).json({
       success: true,
       user,
-      accesstoken,
+      accessToken,
     });
   } catch (error) {
     next(error);
@@ -45,11 +45,11 @@ export const loginController = async (
 ) => {
   try {
     const { username, password } = req.body as loginDataType;
-    const { accesstoken, refreshtoken, ...user } = await loginService(
+    const { accessToken, refreshtoken, ...user } = await loginService(
       username,
       password,
     );
-    res.cookie("accesstoken", accesstoken, {
+    res.cookie("accessToken", accessToken, {
       httpOnly: false,
       secure: false,
       sameSite: "lax",
@@ -66,7 +66,7 @@ export const loginController = async (
     return res.status(200).json({
       success: true,
       user,
-      accesstoken,
+      accessToken,
     });
   } catch (error) {
     next(error);
@@ -87,7 +87,7 @@ export const logoutController = async (
       sameSite:"lax",
       secure:false,
     })
-    res.clearCookie("accesstoken")
+    res.clearCookie("accessToken")
 
     return res.status(200).json({
       success:true,

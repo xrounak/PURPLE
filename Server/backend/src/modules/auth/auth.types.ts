@@ -35,7 +35,7 @@ export type UserDataWithTokens = {
   name: string;
   email: string;
   username: string;
-  accesstoken?: string;
+  accessToken?: string;
   refreshtoken?: string;
 };
 
