@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purple design book</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--app:#121214;--panel:#1a1a1d;--surface:#242428;--monitor:#08080a;--line:#333339;
+--ink:#efeff1;--ink-2:#b4b4bc;--ink-3:#8b8b95;
+--agent:#a78bfa;--agent-soft:#a78bfa26;--playhead:#f5c451;
+--video:#39536b;--broll:#4b5563;--audio:#2f5f4d;--danger:#ef6a6a;
+--ui:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--app);color:var(--ink);font:14px/1.5 var(--ui)}
+main{max-width:1180px;margin:auto;padding:24px 20px 64px}
+h1{margin:0;font-size:28px;letter-spacing:-.01em}h1 i{display:inline-block;width:14px;height:22px;background:var(--agent);margin-right:10px;border-radius:2px}
+h2{font-size:18px;margin:40px 0 12px}p{color:var(--ink-2);max-width:65ch}
+button,input{font:inherit;color:inherit}
+button{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:5px 12px;cursor:pointer}
+button:hover{border-color:var(--ink-3)}
+:focus-visible{outline:2px solid var(--agent);outline-offset:2px}
+.primary{background:var(--agent);border-color:var(--agent);color:#15102a;font-weight:600}
+.editor{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 300px}
+.monitor{background:var(--monitor);min-height:260px;display:grid;place-content:center;text-align:center;color:var(--ink-3)}
+.tc{font:500 24px var(--mono);color:var(--ink)}
+aside{border-left:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px}
+.card{border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+.card.pending{border-color:var(--agent);background:var(--agent-soft)}
+.card small{display:block;color:var(--ink-2);margin-bottom:6px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+input[type=text]{flex:1;min-width:0;background:var(--app);border:1px solid var(--line);border-radius:4px;padding:6px 8px}
+.timeline{border-top:1px solid var(--line);padding:10px 12px}
+.trk{display:grid;grid-template-columns:36px 1fr;align-items:center;margin-bottom:4px;font:12px var(--mono);color:var(--ink-3)}
+.lane{position:relative;height:40px;background:var(--app)}
+.clip{position:absolute;top:2px;bottom:2px;border-radius:3px;padding:8px;font:12px var(--ui);color:var(--ink);white-space:nowrap;overflow:hidden}
+.ghost{border:1px dashed var(--agent);background:var(--agent-soft)}
+.cut{border:1px solid var(--agent);background:repeating-linear-gradient(45deg,#a78bfa99 0 4px,#121214cc 4px 9px)}
+.mark{box-shadow:inset 0 3px 0 var(--agent)}
+.head{position:absolute;top:0;bottom:0;width:2px;background:var(--playhead)}
+input[type=range]{width:calc(100% - 36px);margin-left:36px;accent-color:var(--playhead)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.sw{background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.sw b{display:block;height:44px}.sw div{padding:8px;font:12px var(--mono);color:var(--ink-2)}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px;overflow:auto;font:12px/1.6 var(--mono)}
+@media(max-width:760px){.top{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<main>
+<h1><i></i>Purple</h1>
+<p>The agent suggests, you decide. Violet means the AI is proposing or has changed something. Nothing else in the interface uses it for content.</p>
+
+<div class="editor">
+ <div class="top">
+  <div class="monitor"><div><div class="tc" id="tc"></div><div id="dur"></div></div></div>
+  <aside>
+   <form class="row" id="ask"><input type="text" aria-label="Ask the agent" value="Remove dead air and add b-roll"><button class="primary">Suggest edits</button></form>
+   <div id="cards"></div>
+   <div class="row"><button id="all">Accept all</button><button id="reset">Reset</button></div>
+  </aside>
+ </div>
+ <div class="timeline">
+  <div class="trk">V2<div class="lane" id="v2"></div></div>
+  <div class="trk">V1<div class="lane" id="v1"></div></div>
+  <div class="trk">A1<div class="lane" id="a1"></div></div>
+  <input type="range" id="seek" min="0" max="60" step="0.1" value="9" aria-label="Move playhead">
+ </div>
+</div>
+
+<h2>Colour</h2><div class="grid" id="sw"></div>
+
+<h2>Suggestion states</h2>
+<div class="wrap"><table>
+<tr><th>State</th><th>On the timeline</th><th>In the panel</th></tr>
+<tr><td>Proposed cut</td><td>Violet diagonal stripes over the range</td><td>Accept and Reject buttons</td></tr>
+<tr><td>Proposed insert</td><td>Dashed violet ghost clip</td><td>Accept and Reject buttons</td></tr>
+<tr><td>Accepted</td><td>Edit applied; inserts keep a violet top edge</td><td>Marked “Accepted”</td></tr>
+<tr><td>Rejected</td><td>Suggestion disappears</td><td>Marked “Rejected”</td></tr>
+</table></div>
+
+<h2>Type and layout</h2>
+<div class="wrap"><table>
+<tr><td>Interface</td><td>IBM Plex Sans, 14px body, never below 12px</td></tr>
+<tr><td>Timecode</td><td>IBM Plex Mono, so digits don’t shift during playback</td></tr>
+<tr><td>Panels</td><td>Agent panel 300px, timeline full width, 4px control radius</td></tr>
+<tr><td>Playhead</td><td>Amber, used for nothing else</td></tr>
+</table></div>
+
+<h2>Tailwind v4 theme</h2><pre id="theme"></pre>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const start=()=>[
+ {type:'cut',a:12,b:16,title:'Cut 4s of silence',why:'No speech from 0:12 to 0:16',s:'pending'},
+ {type:'cut',a:38,b:43,title:'Cut a repeated take',why:'The same line is said twice',s:'pending'},
+ {type:'add',a:22,b:31,title:'Add desk b-roll',why:'Covers the jump at 0:22',s:'pending'}];
+let edits=start();
+const cuts=()=>edits.filter(e=>e.type==='cut'&&e.s==='accepted');
+const map=t=>t-cuts().reduce((n,c)=>n+Math.max(0,Math.min(t,c.b)-c.a),0);
+const box=(cls,a,b,text='',bg='')=>`<div class="clip ${cls}" style="left:${map(a)/.6}%;width:${(map(b)-map(a))/.6}%;background-color:${bg}">${text}</div>`;
+const time=t=>`0:${String(Math.floor(t)).padStart(2,'0')}:${String(Math.floor(t%1*24)).padStart(2,'0')}`;
+function draw(){
+ const len=map(60),t=Math.min(+$('seek').value,len);
+ const stripes=edits.filter(e=>e.type==='cut'&&e.s==='pending').map(e=>box('cut',e.a,e.b)).join('');
+ $('v1').innerHTML=box('',0,60,'A-cam take 2','var(--video)')+stripes;
+ $('a1').innerHTML=box('',0,60,'Voiceover','var(--audio)')+stripes;
+ const b=edits[2];
+ $('v2').innerHTML=b.s==='rejected'?'':box(b.s==='pending'?'ghost':'mark',b.a,b.b,'Desk b-roll',b.s==='accepted'?'var(--broll)':'');
+ document.querySelectorAll('.lane').forEach(l=>l.insertAdjacentHTML('beforeend',`<div class="head" style="left:${t/.6}%"></div>`));
+ $('tc').textContent=time(t);
+ $('dur').textContent=`Duration ${len} seconds`;
+ $('cards').innerHTML=edits.map((e,i)=>`<div class="card ${e.s}" style="margin-bottom:8px"><strong>${e.title}</strong><small>${e.why}</small>${e.s==='pending'?`<div class="row"><button data-i="${i}" data-s="accepted">Accept</button><button data-i="${i}" data-s="rejected">Reject</button></div>`:e.s==='accepted'?'Accepted':'Rejected'}</div>`).join('');
+}
+$('cards').onclick=e=>{const d=e.target.dataset;if(d.s){edits[d.i].s=d.s;draw()}};
+$('all').onclick=()=>{edits.forEach(e=>{if(e.s==='pending')e.s='accepted'});draw()};
+$('reset').onclick=()=>{edits=start();draw()};
+$('ask').onsubmit=e=>{e.preventDefault();edits=start();draw()};
+$('seek').oninput=draw;
+const names=['app','panel','surface','monitor','line','ink','ink-2','ink-3','agent','playhead','video','broll','audio','danger'];
+const val=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
+$('sw').innerHTML=names.map(n=>`<div class="sw"><b style="background:var(--${n})"></b><div>${n}<br>${val(n)}</div></div>`).join('');
+$('theme').textContent=`@theme {\n${names.map(n=>`  --color-${n}: ${val(n)};`).join('\n')}\n  --font-sans: ${val('ui')};\n  --font-mono: ${val('mono')};\n}`;
+draw();
+</script>
+</body>
+</html>
