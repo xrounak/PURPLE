@@ -1,8 +1,9 @@
-// import { Router,Request,Response } from "express";
+import { Router,Request,Response } from "express";
+import { projectsController } from "./project.controller.js";
+import { requireAuth } from "../../middleware/auth.middleware.js";
 
-// const projectRouter = Router();
+const projectRouter = Router();
 
-// projectRouter.get('/')
-// projectRouter.get('/:id')
+projectRouter.get('/',requireAuth,projectsController);
 
-// export default projectRouter
+export default projectRouter

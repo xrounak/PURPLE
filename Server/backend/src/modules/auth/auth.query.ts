@@ -81,3 +81,7 @@ export const findUserForAuth = async (
 export const createRefreshToken = async(userId : number ,tokenHash : string, expiresAt : Date, executor : DbExecutor = db)=>{
   const refreshToken = await executor.insert(refreshTokens).values({userId,tokenHash,expiresAt});
 }
+
+export const revokeRefreshTokenByHash = async(tokenHash :string,executor : DbExecutor = db)=>{
+  await executor.update(refreshTokens).set({revoked:true}).where(eq(refreshTokens.tokenHash,tokenHash))
+}

@@ -4,6 +4,7 @@ import {
   findUserByUsername,
   findUserForAuth,
   createRefreshToken,
+  revokeRefreshTokenByHash,
 } from "./auth.query.js";
 import { RegisterDataType } from "./auth.types.js";
 import { hashPassword, verifyPassword, hashToken } from "../../utils/hash.js";
@@ -78,3 +79,8 @@ export const loginService = async (
 
   return userWithToken;
 };
+
+export const logoutService = async(refreshToken : string)=>{
+  const hashedToken = hashToken(refreshToken);
+  await revokeRefreshTokenByHash(hashedToken);
+}

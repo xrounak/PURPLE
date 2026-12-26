@@ -1,8 +1,9 @@
 import { Request, Response, NextFunction } from "express";
 import type { RegisterDataType, loginDataType } from "./auth.types.js";
-import { registerService, loginService } from "./auth.service.js";
+import { registerService, loginService, logoutService } from "./auth.service.js";
 import { UserDataWithTokens } from "./auth.types.js";
 import { ACCESSTOKENLIFE, REFRESHTOKENLIFE } from "../../const/index.js";
+import { success } from "zod";
 
 export const registerController = async (
   req: Request,
@@ -67,6 +68,31 @@ export const loginController = async (
       user,
       accesstoken,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const logoutController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  const token = req.cookies?.refreshtoken;
+  try {
+    await logoutService(token);
+
+    res.clearCookie("refreshtoken",{
+      httpOnly:true,
+      sameSite:"lax",
+      secure:false,
+    })
+    res.clearCookie("accesstoken")
+
+    return res.status(200).json({
+      success:true,
+      message:"logout"
+    })
   } catch (error) {
     next(error);
   }
