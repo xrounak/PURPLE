@@ -11,14 +11,14 @@ export const errorHandler = (
   let statusCode = 500;
   let message = "Internal Server Error";
   let isOperational = false;
-  let type: string | undefined = "unknown";
+  let code: string | undefined = "ANDAR FATA H(backend middleware)";
 
   // 1. Handle known operational errors thrown via AppError
   if (err instanceof AppError) {
     statusCode = err.statusCode;
     message = err.message;
     isOperational = err.isOperational ?? true;
-    type = err.code;
+    code = err.code;
   }
 
   if (
@@ -27,7 +27,7 @@ export const errorHandler = (
   ) {
     statusCode = 400,
       message = "Invalid JSON payload",
-      type = "INVALID_JSON",
+      code = "INVALID_JSON",
       isOperational = true;
   }
 
@@ -44,7 +44,7 @@ export const errorHandler = (
 
   res.status(statusCode).json({
     success: false,
+    code,
     message,
-    type,
   });
 };

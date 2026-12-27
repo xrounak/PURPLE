@@ -54,7 +54,7 @@ export const loginService = async (
 ): Promise<UserDataWithTokens> => {
   const user = await findUserForAuth(username);
   if (!user)
-    throw AppError.unauthorized("username not exists", "Invalid username");
+    throw AppError.unauthorized("username does not exists", "Invalid username");
 
   const isLegit: boolean = await verifyPassword(user.passwordHash, password);
 
