@@ -38,3 +38,17 @@ export async function logoutRequest():Promise<{success : boolean, message?:strin
 
   return apiFetch("/auth/logout", options);
 }
+
+let refreshPromise: Promise<AuthResponse> | null = null;
+
+export function refreshRequest(): Promise<AuthResponse> {
+  if (!refreshPromise) {
+    refreshPromise = apiFetch<AuthResponse>("/auth/refresh", {
+      method: "POST",
+    }).finally(() => {
+      refreshPromise = null;
+    });
+  }
+
+  return refreshPromise;
+}

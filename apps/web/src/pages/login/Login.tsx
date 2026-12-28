@@ -3,6 +3,8 @@ import { Input } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
 import { loginRequest } from "../../api/auth.api";
 import { ApiError } from "../../api/client";
+import { Navigate, useNavigate } from "react-router-dom";
+import { useAuth } from "../../store/auth.context";
 
 export const Login = () => {
   const [username, setUsername] = useState("");
@@ -11,30 +13,37 @@ export const Login = () => {
   const [formErr, setFormErr] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const navigate = useNavigate();
+  const { setAuth, user } = useAuth();
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     setFormErr("");
     setFieldErr({});
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await loginRequest({ username, password });
+      const { accessToken, user } = await loginRequest({ username, password });
+      setAuth(user, accessToken);
+      navigate("/project", { replace: true });
     } catch (error) {
       setLoading(false);
       if (
-        error instanceof ApiError 
-        && error.fieldErrors
-        && Object.keys(error.fieldErrors).length > 0
+        error instanceof ApiError &&
+        error.fieldErrors &&
+        Object.keys(error.fieldErrors).length > 0
       ) {
-        console.log("x");
         setFieldErr(error.fieldErrors);
       } else if (error instanceof Error) {
         setFormErr(error.message);
       } else {
         setFormErr("Something went wrong while calling api :(");
       }
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }
+
+  if (user) return <Navigate to="/project" replace />;
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-app px-4">

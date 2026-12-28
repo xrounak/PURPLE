@@ -46,7 +46,7 @@ export async function apiFetch<T>(
 
   // console.log(data.fieldErrors);
 
-      // console.log(data);
+      console.log(data);
   if (!res.ok)
     throw new ApiError(res.status, data?.message || "API response is not ok",data.fieldErrors);
 
