@@ -1,10 +1,12 @@
 import { Request, Response, NextFunction } from "express";
 import type { RegisterDataType, loginDataType } from "./auth.types.js";
-import { registerService, loginService, logoutService } from "./auth.service.js";
-import { UserDataWithTokens } from "./auth.types.js";
+import {
+  registerService,
+  loginService,
+  logoutService,
+  refreshService
+} from "./auth.service.js";
 import { ACCESSTOKENLIFE, REFRESHTOKENLIFE } from "../../const/index.js";
-import { success } from "zod";
-
 export const registerController = async (
   req: Request,
   res: Response,
@@ -12,7 +14,7 @@ export const registerController = async (
 ) => {
   try {
     const data = req.body as RegisterDataType;
-    const { accessToken, refreshtoken, ...user } = await registerService(data);
+    const { accessToken, refreshToken, ...user } = await registerService(data);
 
     res.cookie("accessToken", accessToken, {
       httpOnly: false,
@@ -21,7 +23,7 @@ export const registerController = async (
       maxAge: ACCESSTOKENLIFE * 1000,
     });
 
-    res.cookie("refreshtoken", refreshtoken, {
+    res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
       secure: false,
       sameSite: "lax",
@@ -45,7 +47,7 @@ export const loginController = async (
 ) => {
   try {
     const { username, password } = req.body as loginDataType;
-    const { accessToken, refreshtoken, ...user } = await loginService(
+    const { accessToken, refreshToken, ...user } = await loginService(
       username,
       password,
     );
@@ -56,7 +58,7 @@ export const loginController = async (
       maxAge: ACCESSTOKENLIFE * 1000,
     });
 
-    res.cookie("refreshtoken", refreshtoken, {
+    res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
       secure: false,
       sameSite: "lax",
@@ -78,22 +80,63 @@ export const logoutController = async (
   res: Response,
   next: NextFunction,
 ) => {
-  const token = req.cookies?.refreshtoken;
+  const token = req.cookies?.refreshToken;
   try {
     await logoutService(token);
 
-    res.clearCookie("refreshtoken",{
-      httpOnly:true,
-      sameSite:"lax",
-      secure:false,
-    })
-    res.clearCookie("accessToken")
+    res.clearCookie("refreshToken", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: false,
+    });
+    res.clearCookie("accessToken");
 
     return res.status(200).json({
-      success:true,
-      message:"logout"
-    })
+      success: true,
+      message: "logout",
+    });
   } catch (error) {
+    next(error);
+  }
+};
+
+
+export const refreshController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const token = req.cookies?.refreshToken;
+    console.log(req.cookies);
+    const { accessToken, refreshToken, ...user } = await refreshService(token);
+
+    res.cookie("accessToken", accessToken, {
+      httpOnly: false,
+      secure: false,
+      sameSite: "lax",
+      maxAge: ACCESSTOKENLIFE * 1000,
+    });
+
+    res.cookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+      maxAge: REFRESHTOKENLIFE * 1000,
+    });
+
+    return res.status(200).json({
+      success: true,
+      user,
+      accessToken,
+    });
+  } catch (error) {
+    res.clearCookie("refreshToken", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: false,
+    });
+    res.clearCookie("accessToken");
     next(error);
   }
 };

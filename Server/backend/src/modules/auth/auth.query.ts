@@ -1,12 +1,20 @@
 import { db } from "../../db/index.js";
-import { usersTable,refreshTokens } from "../../db/schema.js";
-import { insertUserSchema, type InsertUserData ,UserDataWithPassword,CreatedUserResult } from "./auth.types.js";
+import { usersTable, refreshTokens } from "../../db/schema.js";
+import {
+  insertUserSchema,
+  type InsertUserData,
+  UserDataWithPassword,
+  CreatedUserResult,
+} from "./auth.types.js";
 import { eq } from "drizzle-orm";
 
-type DbExecutor = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
+type DbExecutor =
+  | typeof db
+  | Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 export const createUser = async (
-  data: InsertUserData, executor : DbExecutor = db
+  data: InsertUserData,
+  executor: DbExecutor = db,
 ): Promise<CreatedUserResult> => {
   const parsed = insertUserSchema.parse(data);
 
@@ -25,17 +33,33 @@ export const createUser = async (
   return user;
 };
 
+export const findUserById = async (id: number): Promise<CreatedUserResult> => {
+  const [data] = await db
+    .select({
+      id: usersTable.id,
+      name: usersTable.name,
+      email: usersTable.email,
+      username: usersTable.username,
+      at: usersTable.createdAt,
+    })
+    .from(usersTable)
+    .where(eq(usersTable.id, id))
+    .limit(1);
+
+  return data;
+};
+
 export const findUserByEmail = async (
   email: string,
 ): Promise<CreatedUserResult> => {
   const e = email.trim().toLowerCase();
   const [data] = await db
     .select({
-    id: usersTable.id,
-    name: usersTable.name,
-    email: usersTable.email,
-    username: usersTable.username,
-    at: usersTable.createdAt,
+      id: usersTable.id,
+      name: usersTable.name,
+      email: usersTable.email,
+      username: usersTable.username,
+      at: usersTable.createdAt,
     })
     .from(usersTable)
     .where(eq(usersTable.email, e))
@@ -51,11 +75,11 @@ export const findUserByUsername = async (
 
   const [data] = await db
     .select({
-    id: usersTable.id,
-    name: usersTable.name,
-    email: usersTable.email,
-    username: usersTable.username,
-    at: usersTable.createdAt,
+      id: usersTable.id,
+      name: usersTable.name,
+      email: usersTable.email,
+      username: usersTable.username,
+      at: usersTable.createdAt,
     })
     .from(usersTable)
     .where(eq(usersTable.username, e))
@@ -63,7 +87,6 @@ export const findUserByUsername = async (
 
   return data;
 };
-
 
 export const findUserForAuth = async (
   username: string,
@@ -78,10 +101,56 @@ export const findUserForAuth = async (
   return user;
 };
 
-export const createRefreshToken = async(userId : number ,tokenHash : string, expiresAt : Date, executor : DbExecutor = db)=>{
-  const refreshToken = await executor.insert(refreshTokens).values({userId,tokenHash,expiresAt});
-}
+export const createRefreshToken = async (
+  userId: number,
+  tokenHash: string,
+  expiresAt: Date,
+  executor: DbExecutor = db,
+) => {
+  const refreshToken = await executor
+    .insert(refreshTokens)
+    .values({ userId, tokenHash, expiresAt });
+};
 
-export const revokeRefreshTokenByHash = async(tokenHash :string,executor : DbExecutor = db)=>{
-  await executor.update(refreshTokens).set({revoked:true}).where(eq(refreshTokens.tokenHash,tokenHash))
-}
+export const revokeRefreshTokenByHash = async (
+  tokenHash: string,
+  executor: DbExecutor = db,
+) => {
+  const [data] = await executor
+    .update(refreshTokens)
+    .set({ revoked: true })
+    .where(eq(refreshTokens.tokenHash, tokenHash))
+    .returning();
+
+  return data;
+};
+
+export const findRefreshTokenByHash = async (
+  hash: string,
+  executor: DbExecutor = db,
+): Promise<{
+  id: string;
+  userId: number;
+  tokenHash: string;
+  expiresAt: Date;
+  revoked: boolean;
+  createdAt: Date;
+}> => {
+  const [token] = await executor
+    .select()
+    .from(refreshTokens)
+    .where(eq(refreshTokens.tokenHash, hash))
+    .limit(1);
+
+  return token;
+};
+
+export const revokeAllTokenOfUser = async (
+  userId: number, 
+  executor: DbExecutor = db
+) => {
+  await executor
+    .update(refreshTokens)
+    .set({ revoked: true })
+    .where(eq(refreshTokens.userId, userId));
+};

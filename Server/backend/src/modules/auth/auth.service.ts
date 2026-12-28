@@ -5,6 +5,9 @@ import {
   findUserForAuth,
   createRefreshToken,
   revokeRefreshTokenByHash,
+  findRefreshTokenByHash,
+  findUserById,
+  revokeAllTokenOfUser,
 } from "./auth.query.js";
 import { RegisterDataType } from "./auth.types.js";
 import { hashPassword, verifyPassword, hashToken } from "../../utils/hash.js";
@@ -14,6 +17,7 @@ import { signAccessToken, generateRefreshToken } from "../../utils/jwt.js";
 import { REFRESHTOKENLIFE } from "../../const/index.js";
 import { db } from "../../db/index.js";
 
+// register user service ---
 export const registerService = async (
   data: RegisterDataType,
 ): Promise<UserDataWithTokens> => {
@@ -41,13 +45,14 @@ export const registerService = async (
     );
     await createRefreshToken(created.id, refresTokenHash, expiresAt, tx);
     created.accessToken = await signAccessToken(created.username);
-    created.refreshtoken = refreshToken;
+    created.refreshToken = refreshToken;
     return created;
   });
 
   return user;
 };
 
+//login service ------
 export const loginService = async (
   username: string,
   password: string,
@@ -62,7 +67,7 @@ export const loginService = async (
     throw AppError.unauthorized("Wrong Password", "Invalid password");
 
   const accessToken = await signAccessToken(user.username);
-  const refreshtoken = generateRefreshToken();
+  const refreshToken = generateRefreshToken();
 
   const userWithToken = {
     id: user.id,
@@ -70,17 +75,66 @@ export const loginService = async (
     email: user.email,
     username: user.username,
     accessToken: accessToken,
-    refreshtoken: refreshtoken,
+    refreshToken: refreshToken,
   };
 
-  const refresTokenHash = hashToken(userWithToken.refreshtoken);
+  const refresTokenHash = hashToken(userWithToken.refreshToken);
   const expiresAt = new Date(Date.now() + REFRESHTOKENLIFE * 1000);
   await createRefreshToken(userWithToken.id, refresTokenHash, expiresAt);
 
   return userWithToken;
 };
 
-export const logoutService = async(refreshToken : string)=>{
+//logout service -----
+export const logoutService = async (refreshToken: string) => {
   const hashedToken = hashToken(refreshToken);
   await revokeRefreshTokenByHash(hashedToken);
-}
+};
+
+// get access token with refresh token and rotate refresh token-----
+export const refreshService = async (
+  token: string,
+): Promise<UserDataWithTokens> => {
+  if (!token) throw AppError.unauthorized("Refresh token is missing");
+  
+  console.log("x")
+  const hash = hashToken(token);
+
+  const storedToken = await findRefreshTokenByHash(hash);
+
+  if (!storedToken) {
+    throw AppError.forbidden("Invalid token");
+  }
+
+  if (storedToken.revoked) {
+    await revokeAllTokenOfUser(storedToken.userId);
+    throw AppError.forbidden("Token reuse detected");
+  }
+  if(storedToken.expiresAt < new Date()){
+    await revokeAllTokenOfUser(storedToken.userId);
+    throw AppError.forbidden("Token expired");
+  }
+
+  const user:UserDataWithTokens = await findUserById(storedToken.userId);
+
+  if (!user) throw AppError.unauthorized("user not found");
+
+  const newAccessToken = await signAccessToken(user.username);
+  const newRefreshToken = generateRefreshToken();
+  const newRefreshTokenhash = hashToken(newRefreshToken);
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+   await db.transaction(async (tx)=>{
+    await revokeRefreshTokenByHash(hash,tx);
+    // console.log("old one revoked")
+    await createRefreshToken(user.id,newRefreshTokenhash,expiresAt,tx);
+    // console.log("new one genrated");
+
+    user.accessToken = newAccessToken;
+    user.refreshToken = newRefreshToken;
+
+  })
+
+  return user;
+
+};

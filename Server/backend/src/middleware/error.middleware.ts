@@ -11,7 +11,7 @@ export const errorHandler = (
   let statusCode = 500;
   let message = "Internal Server Error";
   let isOperational = false;
-  let code: string | undefined = "ANDAR FATA H(backend middleware)";
+  let code: string | undefined = "ANDAR FATA (backend middleware)";
 
   // 1. Handle known operational errors thrown via AppError
   if (err instanceof AppError) {
