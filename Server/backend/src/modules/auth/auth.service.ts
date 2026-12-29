@@ -44,7 +44,7 @@ export const registerService = async (
       tx,
     );
     await createRefreshToken(created.id, refresTokenHash, expiresAt, tx);
-    created.accessToken = await signAccessToken(created.username);
+    created.accessToken = await signAccessToken(created.id);
     created.refreshToken = refreshToken;
     return created;
   });
@@ -66,7 +66,7 @@ export const loginService = async (
   if (!isLegit)
     throw AppError.unauthorized("Wrong Password", "Invalid password");
 
-  const accessToken = await signAccessToken(user.username);
+  const accessToken = await signAccessToken(user.id);
   const refreshToken = generateRefreshToken();
 
   const userWithToken = {
@@ -97,7 +97,6 @@ export const refreshService = async (
 ): Promise<UserDataWithTokens> => {
   if (!token) throw AppError.unauthorized("Refresh token is missing");
   
-  console.log("x")
   const hash = hashToken(token);
 
   const storedToken = await findRefreshTokenByHash(hash);
@@ -111,7 +110,7 @@ export const refreshService = async (
     throw AppError.forbidden("Token reuse detected");
   }
   if(storedToken.expiresAt < new Date()){
-    await revokeAllTokenOfUser(storedToken.userId);
+    await revokeRefreshTokenByHash(hash);
     throw AppError.forbidden("Token expired");
   }
 
@@ -119,7 +118,7 @@ export const refreshService = async (
 
   if (!user) throw AppError.unauthorized("user not found");
 
-  const newAccessToken = await signAccessToken(user.username);
+  const newAccessToken = await signAccessToken(user.id);
   const newRefreshToken = generateRefreshToken();
   const newRefreshTokenhash = hashToken(newRefreshToken);
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);

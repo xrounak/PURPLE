@@ -11,8 +11,8 @@ export interface TokenPayload {
 const ACCESS_SECRET = process.env.ACCESS_TOKEN_SECRET!;
 // const REFRESH_SECRET = process.env.REFRESH_TOKEN_SECRET!;
 
-export const signAccessToken = async (payload: string) =>
-  jwt.sign({ username: payload }, ACCESS_SECRET, {
+export const signAccessToken = async (id: number) =>
+  jwt.sign({ userId: id }, ACCESS_SECRET, {
     expiresIn: ACCESSTOKENLIFE,
     algorithm: "HS256",
   });
@@ -21,16 +21,16 @@ export const generateRefreshToken = () => {
   return randomBytes(32).toString("base64url");
 };
 
-export const verifyAccessToken = (token: string):string => {
+export const verifyAccessToken = (token: string):number => {
   const decoded = jwt.verify(token, ACCESS_SECRET, {
     algorithms: ["HS256"],
   });
   if (
     typeof decoded !== "object" ||
     decoded === null ||
-    typeof decoded.username !== "string"
+    typeof decoded.userId !== "number"
   ) {
     throw AppError.unauthorized("Invalid token payload", "INVALID_TOKEN");
   }
-  return decoded.username;
+  return decoded.userId;
 };

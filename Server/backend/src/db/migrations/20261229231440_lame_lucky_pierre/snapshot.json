@@ -1,0 +1,41 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e7800b86-0952-411a-bdeb-fb27d9fee68d",
+  "prevIds": [
+    "4f1fee0a-ab7f-4aac-af85-38f0afdab405"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "refresh_tokens"
+      ],
+      "writes": [
+        "s|tbl|public.refresh_tokens",
+        "n|tbl|public.refresh_tokens",
+        "n|rel|public.refresh_tokens",
+        "n|type|public.refresh_tokens",
+        "s|tbl|public.refreshTokens",
+        "n|tbl|public.refreshTokens",
+        "n|rel|public.refreshTokens",
+        "n|type|public.refreshTokens"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"refresh_tokens\"]",
+      "set": {
+        "name": "refreshTokens"
+      }
+    }
+  ]
+}

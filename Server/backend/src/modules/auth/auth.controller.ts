@@ -108,7 +108,6 @@ export const refreshController = async (
 ) => {
   try {
     const token = req.cookies?.refreshToken;
-    console.log(req.cookies);
     const { accessToken, refreshToken, ...user } = await refreshService(token);
 
     res.cookie("accessToken", accessToken, {

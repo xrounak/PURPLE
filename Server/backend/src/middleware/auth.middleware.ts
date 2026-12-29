@@ -10,7 +10,8 @@ export const requireAuth = (req: Request, res: Response, next: NextFunction) => 
 
   try {
     const acessToken = authHeader.split(" ")[1];
-    verifyAccessToken(acessToken);
+    const id = verifyAccessToken(acessToken);
+    req.userId=id;
     next()
   } catch (error) {
     return next(AppError.unauthorized("Invalid or expired token", "INVALID_TOKEN"))

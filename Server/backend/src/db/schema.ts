@@ -16,7 +16,7 @@ export const usersTable = pgTable("users", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const refreshTokens = pgTable("refresh_tokens", {
+export const refreshTokens = pgTable("refreshTokens", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: integer("user_id")
     .notNull()
@@ -27,7 +27,7 @@ export const refreshTokens = pgTable("refresh_tokens", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const projects = pgTable("projects", {
+export const projectTable = pgTable("projectTable", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: integer("user_id")
     .notNull()

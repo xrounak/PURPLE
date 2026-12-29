@@ -17,3 +17,17 @@ export const refreshTokens = pgTable("refresh_tokens", {
     revoked: boolean("revoked").default(false).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+export const projectTable = pgTable("projectTable", {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: integer("user_id")
+        .notNull()
+        .references(() => usersTable.id, { onDelete: "cascade" }),
+    title: text("title").notNull().default("Untitled Project"),
+    width: integer("width").notNull().default(1920),
+    height: integer("height").notNull().default(1080),
+    fps: integer("fps").notNull().default(30),
+    durationMs: integer("duration_ms").notNull().default(0),
+    thumbnailUrl: text("thumbnail_url"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});

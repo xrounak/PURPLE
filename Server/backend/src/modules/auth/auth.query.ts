@@ -8,7 +8,7 @@ import {
 } from "./auth.types.js";
 import { eq } from "drizzle-orm";
 
-type DbExecutor =
+export type DbExecutor =
   | typeof db
   | Parameters<Parameters<typeof db.transaction>[0]>[0];
 

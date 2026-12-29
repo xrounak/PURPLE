@@ -1,0 +1,41 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4f1fee0a-ab7f-4aac-af85-38f0afdab405",
+  "prevIds": [
+    "2caedbd5-9799-4528-b9d9-8bd52c736ac7"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "projects"
+      ],
+      "writes": [
+        "s|tbl|public.projects",
+        "n|tbl|public.projects",
+        "n|rel|public.projects",
+        "n|type|public.projects",
+        "s|tbl|public.projectTable",
+        "n|tbl|public.projectTable",
+        "n|rel|public.projectTable",
+        "n|type|public.projectTable"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"projects\"]",
+      "set": {
+        "name": "projectTable"
+      }
+    }
+  ]
+}
