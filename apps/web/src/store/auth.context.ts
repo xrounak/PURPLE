@@ -7,8 +7,10 @@ export interface AuthContextValue {
   setAuth: (user: User, token: string) => void;
   clearAuth: () => void;
   isLoading : boolean;
-  setIsLoading : (is:boolean)=>void;
+  initAuth : ()=>void;
 }
+
+
 
 // 2. Create the context with a null default
 export const AuthContext = createContext<AuthContextValue | null>(null);
