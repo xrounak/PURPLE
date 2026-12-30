@@ -11,22 +11,22 @@ export const Login = () => {
   const [password, setPassword] = useState("");
   const [fieldErr, setFieldErr] = useState<Record<string, string>>({});
   const [formErr, setFormErr] = useState("");
-  const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
-  const { setAuth, user } = useAuth();
+  const { setAuth, user ,isLoading,setIsLoading} = useAuth();
+  setIsLoading(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     setFormErr("");
     setFieldErr({});
     e.preventDefault();
-    setLoading(true);
+    setIsLoading(true);
     try {
       const { accessToken, user } = await loginRequest({ username, password });
       setAuth(user, accessToken);
       navigate("/project", { replace: true });
     } catch (error) {
-      setLoading(false);
+      setIsLoading(false);
       if (
         error instanceof ApiError &&
         error.fieldErrors &&
@@ -39,7 +39,7 @@ export const Login = () => {
         setFormErr("Something went wrong while calling api :(");
       }
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   }
 
@@ -85,7 +85,7 @@ export const Login = () => {
           size="md"
           type="submit"
           className="w-full mt-2"
-          disabled={loading}
+          disabled={isLoading}
         >
           Sign In
         </Button>

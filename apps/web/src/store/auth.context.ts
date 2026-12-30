@@ -6,6 +6,8 @@ export interface AuthContextValue {
   accessToken: string | null;
   setAuth: (user: User, token: string) => void;
   clearAuth: () => void;
+  isLoading : boolean;
+  setIsLoading : (is:boolean)=>void;
 }
 
 // 2. Create the context with a null default

@@ -7,6 +7,7 @@ import { AuthContext } from './auth.context';
 export function AuthProvider({ children }: {children : ReactNode}) {
   const [user, setUser] = useState<User | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [isLoading,setIsLoading] = useState(true);
 
   const setAuth = (userData: User, token: string) => {
     setUser(userData);
@@ -19,7 +20,7 @@ export function AuthProvider({ children }: {children : ReactNode}) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, accessToken, setAuth, clearAuth }}>
+    <AuthContext.Provider value={{ user, accessToken, setAuth, clearAuth ,isLoading,setIsLoading}}>
       {children}
     </AuthContext.Provider>
   );
