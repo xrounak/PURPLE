@@ -1,0 +1,108 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "fd8416f0-5e45-4871-93b1-274b01928fa4",
+  "prevIds": [
+    "3c243b1c-c112-4497-a295-d3414e5af9aa"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "clips",
+        "source_url"
+      ],
+      "writes": [
+        "s|col|public.clips.source_url",
+        "n|col|public.clips.source_url",
+        "s|col|public.clips.asset_id",
+        "n|col|public.clips.asset_id"
+      ],
+      "reads": [
+        "n|tbl|public.clips",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "clips",
+        "asset_id"
+      ],
+      "writes": [
+        "s|colprop|public.clips.asset_id.type",
+        "s|colprop|public.clips.asset_id.default"
+      ],
+      "reads": [
+        "n|tbl|public.clips",
+        "n|sch|public",
+        "n|col|public.clips.asset_id"
+      ],
+      "sqlHash": "ffa5f576e5bab243"
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "clips"
+      ],
+      "writes": [
+        "s|fk|public.clips.clips_asset_id_assests_id_fkey",
+        "n|fk|public.clips.clips_asset_id_assests_id_fkey",
+        "e|fk|public.clips.clips_asset_id_assests_id_fkey",
+        "n|con|public.clips.clips_asset_id_assests_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.clips",
+        "n|sch|public",
+        "n|tbl|public.assests",
+        "n|sch|public",
+        "n|col|public.clips.asset_id",
+        "n|col|public.assests.id",
+        "e|uniqueness|public.assests.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"clips\",\"source_url\"]",
+      "set": {
+        "name": "asset_id"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "clips",
+        "name": "clips_asset_id_assests_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "asset_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "assests",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"clips\",\"asset_id\"]",
+      "set": {
+        "type": "uuid"
+      }
+    }
+  ]
+}
